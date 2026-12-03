@@ -145,7 +145,3 @@ final class Store: ObservableObject {
         try? data.write(to: url)
     }
 }
-
-#Preview {
-    ContentView()
-}
