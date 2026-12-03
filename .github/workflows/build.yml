@@ -80,10 +80,31 @@ jobs:
             https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_arm64
           chmod +x "$LDID"
 
-          "$LDID" -S Entitlements/BugBox.entitlements "$APP/BugBox"
+          ENT="Entitlements/BugBox.entitlements"
+          [ -f "$ENT" ] || { echo "::error::缺少 $ENT"; exit 1; }
 
-          echo "--- 注入后的 entitlements ---"
-          "$LDID" -e "$APP/BugBox" | head -40
+          echo "--- entitlements 内容 ---"
+          cat "$ENT"
+
+          for key in "no-sandbox" "platform-application" "AppDataContainers"; do
+            if ! grep -q "$key" "$ENT"; then
+              echo "::error::$ENT 缺少 $key，关闭沙盒不会生效"
+              exit 1
+            fi
+          done
+
+          echo "--- 注入 ---"
+          # 注意：-S 和文件路径之间**不能有空格**
+          # 写成 `-S file` 会让 ldid 把 "-S" 当成标志、file 当成待签二进制，
+          # 报 "ldid: Unknown header magic"（它去把 entitlements 当 Mach-O 读）
+          "$LDID" -S"$ENT" "$APP/BugBox"
+
+          echo "--- 校验 ---"
+          if ! "$LDID" -e "$APP/BugBox" 2>/dev/null | grep -q 'no-sandbox'; then
+            echo "::error::no-sandbox 未写入二进制"
+            exit 1
+          fi
+          echo "OK"
 
       - name: 打包 IPA
         run: |
