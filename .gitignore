@@ -1,0 +1,12 @@
+# 构建产物
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+*.ipa
+*.dylib
+dist/
+
+.DS_Store
+Thumbs.db
+_*.ps1
