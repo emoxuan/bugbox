@@ -41,7 +41,7 @@ struct DeviceView: View {
                 } header: {
                     Text("崩溃插件")
                 } footer: {
-                    Text("插件把报告写到 /var/mobile/Documents/KSCrashTweak/。这里能读到，说明 no-sandbox 生效了。")
+                    Text("报告在 /var/mobile/Documents/KSCrashTweak/Reports/（KSCrash 写 .json）。这里能读到，说明 no-sandbox 生效了。")
                 }
 
                 if !tweakLog.isEmpty {
@@ -125,15 +125,15 @@ struct DeviceView: View {
     }
 
     private func countReports() {
-        let d = "/var/mobile/Documents/KSCrashTweak/reports"
+        let d = "/var/mobile/Documents/KSCrashTweak/Reports"
         let names = (try? FileManager.default.contentsOfDirectory(atPath: d)) ?? []
-        reportCount = names.filter { $0.hasSuffix(".ips") }.count
+        reportCount = names.filter { $0.hasSuffix(".ips") || $0.hasSuffix(".json") }.count
 
         // 宿主沙盒里的也数一下
         let local = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("KSCrashTweak/reports")
+            .appendingPathComponent("KSCrashTweak/Reports")
         let localNames = (try? FileManager.default.contentsOfDirectory(atPath: local.path)) ?? []
-        let localCount = localNames.filter { $0.hasSuffix(".ips") }.count
+        let localCount = localNames.filter { $0.hasSuffix(".ips") || $0.hasSuffix(".json") }.count
 
         if reportCount == 0 && localCount > 0 {
             reportCount = localCount
